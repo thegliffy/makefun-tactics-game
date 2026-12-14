@@ -105,7 +105,8 @@ var TB = window.TB || (window.TB = {});
 
   GameState.prototype.canAttack = function (attacker, target) {
     return target.alive && target.side !== attacker.side &&
-      TB.Pathfinding.distance(attacker.x, attacker.y, target.x, target.y) <= attacker.range;
+      TB.Pathfinding.distance(attacker.x, attacker.y, target.x, target.y) <=
+      TB.Combat.effRange(attacker, this.grid, attacker.x, attacker.y);
   };
 
   GameState.prototype.attackWith = function (attacker, target) {
@@ -143,6 +144,7 @@ var TB = window.TB || (window.TB = {});
   GameState.prototype.endUnitTurn = function () {
     if (this.phase !== 'playing' || !this.current) return;
     this.current.spent = true;
+    this.moveTiles = {}; // stale blue tiles must not linger during enemy animations
     this.checkEnd();
     if (this.phase === 'playing') this.beginTurn();
   };

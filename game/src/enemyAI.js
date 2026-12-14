@@ -36,7 +36,7 @@ var TB = window.TB || (window.TB = {});
     var bestScore = -1;
     for (var i = 0; i < foes.length; i++) {
       var foe = foes[i];
-      if (TB.Pathfinding.distance(p.x, p.y, foe.x, foe.y) > unit.range) continue;
+      if (TB.Pathfinding.distance(p.x, p.y, foe.x, foe.y) > TB.Combat.effRange(unit, grid, p.x, p.y)) continue;
       var pv = TB.Combat.preview(attackerAt(unit, p.x, p.y), foe, grid);
       var expected = (pv.hit / 100) * ((pv.lo + pv.hi) / 2);
       var killable = pv.hi >= foe.hp && pv.hit >= 60 ? 35 : 0;

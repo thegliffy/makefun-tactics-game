@@ -15,6 +15,13 @@ var TB = window.TB || (window.TB = {});
     return Math.max(C.hitMin, Math.min(C.hitMax, hit));
   }
 
+  // Effective attack range: a ranged unit standing on high ground gains +1 range,
+  // which is what the cover panel promises ("aims +10% and +1 range"). Melee
+  // units get no bonus — hills only ever helped shooters.
+  function effRange(unit, grid, x, y) {
+    return unit.range + ((unit.range > 1 && TB.Terrain.isHigh(grid[y][x])) ? 1 : 0);
+  }
+
   // Damage if the blow lands: band roll minus armor, terrain defense and brace.
   function damageRange(attacker, defender, grid) {
     var reduction = defender.def;
@@ -70,6 +77,7 @@ var TB = window.TB || (window.TB = {});
   }
 
   TB.Combat = {
+    effRange: effRange,
     hitChance: hitChance,
     damageRange: damageRange,
     preview: preview,

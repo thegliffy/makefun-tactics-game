@@ -46,7 +46,7 @@ var TB = window.TB || (window.TB = {});
     }
     var out = {};
     for (var k in best) {
-      if (k === key(unit.x, unit.y)) continue;
+      if (+k === key(unit.x, unit.y)) continue; // for…in yields string keys; coerce before comparing
       var x = k % 100, y = Math.floor(k / 100);
       out[k] = { x: x, y: y, cost: best[k], stoppable: !occupied[k] };
     }

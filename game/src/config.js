@@ -58,10 +58,10 @@ var TB = window.TB || (window.TB = {});
     archer:   { label: 'Archer',   side: 'ally',  hp: 14, move: 4, range: 3, atkMin: 5, atkMax: 8,  spd: 7, def: 0, ability: null,      blurb: 'Long shots; +1 range and aim from a hill.' },
     mage:     { label: 'Mage',     side: 'ally',  hp: 13, move: 3, range: 2, atkMin: 7, atkMax: 11, spd: 4, def: 0, ability: 'pierce',  blurb: 'Arcane bolts ignore forest and hill cover.' },
     cleric:   { label: 'Cleric',   side: 'ally',  hp: 16, move: 3, range: 2, atkMin: 3, atkMax: 6,  spd: 5, def: 1, ability: 'heal',    blurb: 'Mends 7 HP on any friend in range.' },
-    brute:    { label: 'Goblin Brute',   side: 'enemy', hp: 15, move: 4, range: 1, atkMin: 5, atkMax: 8,  spd: 5, def: 1, ability: null, blurb: 'Green muscle with a heavy club.' },
+    brute:    { label: 'Goblin Brute',   side: 'enemy', hp: 13, move: 4, range: 1, atkMin: 5, atkMax: 8,  spd: 5, def: 1, ability: null, blurb: 'Green muscle with a heavy club.' },
     slinger:  { label: 'Goblin Slinger', side: 'enemy', hp: 10, move: 3, range: 3, atkMin: 4, atkMax: 6,  spd: 6, def: 0, ability: null, blurb: 'Stoning from a distance.' },
-    wolf:     { label: 'War Wolf',       side: 'enemy', hp: 11, move: 6, range: 1, atkMin: 4, atkMax: 7,  spd: 9, def: 0, ability: null, blurb: 'Fast: crosses the field in one turn.' },
-    warlord:  { label: 'Hobgoblin Warlord', side: 'enemy', hp: 24, move: 4, range: 1, atkMin: 7, atkMax: 10, spd: 4, def: 2, ability: null, blurb: 'The raid runs on his axes.' }
+    wolf:     { label: 'War Wolf',       side: 'enemy', hp: 9,  move: 6, range: 1, atkMin: 4, atkMax: 7,  spd: 9, def: 0, ability: null, blurb: 'Fast: crosses the field in one turn.' },
+    warlord:  { label: 'Hobgoblin Warlord', side: 'enemy', hp: 18, move: 4, range: 1, atkMin: 7, atkMax: 10, spd: 4, def: 2, ability: null, blurb: 'The raid runs on his axes.' }
   };
 
   var COMBAT = {
