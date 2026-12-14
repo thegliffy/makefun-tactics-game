@@ -144,6 +144,16 @@ var TB = window.TB || (window.TB = {});
     var cy = u.y * t + t / 2;
     ctx.save();
     if (u.spent) ctx.globalAlpha = 0.78;
+    // Faction base: a colored ellipse at the unit's feet so every fighter reads
+    // as Watch-blue or raid-red at a glance. Drawn under the sprite and under
+    // the selection marker, so a stronger cue can still win the foot position.
+    ctx.save();
+    ctx.globalAlpha = 0.5 * (u.spent ? 0.78 : 1);
+    ctx.fillStyle = u.side === 'ally' ? P.ally : P.enemy;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 20, 22, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     if (state.selected === u) {
       ctx.fillStyle = 'rgba(255,207,51,0.85)';
       ctx.beginPath();

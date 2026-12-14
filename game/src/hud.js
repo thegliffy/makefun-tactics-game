@@ -38,11 +38,27 @@ var TB = window.TB || (window.TB = {});
   }
 
   Hud.prototype.drawTurnBar = function (game) {
+    var order = game.order.order;
+    // Where is the current unit in the order, and who is the next living chip
+    // after it (wrapping)? chip-next marks the upcoming sequence; chip-now stays
+    // the emphasis on the unit actually acting.
+    var curIdx = -1;
+    for (var i = 0; i < order.length; i++) {
+      if (order[i] === game.current) { curIdx = i; break; }
+    }
+    var nextIdx = -1;
+    if (curIdx >= 0 && game.phase === 'playing') {
+      for (var s = 1; s <= order.length; s++) {
+        var j = (curIdx + s) % order.length;
+        if (order[j].alive) { nextIdx = j; break; }
+      }
+    }
     var html = '';
-    for (var i = 0; i < game.order.order.length; i++) {
-      var u = game.order.order[i];
+    for (var k = 0; k < order.length; k++) {
+      var u = order[k];
       var cls = 'chip ' + (u.side === 'ally' ? 'chip-ally' : 'chip-enemy');
       if (game.current === u && game.phase === 'playing') cls += ' chip-now';
+      if (k === nextIdx) cls += ' chip-next';
       if (!u.alive) cls += ' chip-dead';
       else if (u.spent) cls += ' chip-spent';
       html += '<span class="' + cls + '">' + SHORT[u.kind] + '</span>';

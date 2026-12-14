@@ -32,6 +32,10 @@
   #brand .fox { color: #d9772f; }
   #brandCrest { border-radius: 8px; border: 2px solid #e0d2ac; }
   #roundLabel { font-weight: 700; color: #6b5a3a; white-space: nowrap; }
+  .turn-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: #9a8a64; white-space: nowrap;
+  }
   #turnBar { display: flex; gap: 5px; flex-wrap: wrap; }
   .chip {
     padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -40,6 +44,7 @@
   .chip-ally { background: #dcebfb; color: #1d5a97; border-color: #9ec6ec; }
   .chip-enemy { background: #fbe0da; color: #a83224; border-color: #eba79b; }
   .chip-now { outline: 3px solid var(--gold); transform: translateY(-1px) scale(1.06); }
+  .chip-next { outline: 2px solid rgba(122, 104, 68, 0.55); outline-offset: 1px; }
   .chip-spent { opacity: 0.65; }
   .chip-dead { opacity: 0.3; text-decoration: line-through; }
   main { display: flex; gap: 14px; margin-top: 10px; align-items: flex-start; }
@@ -111,6 +116,7 @@
     <img id="brandCrest" src="assets/crest.jpg" alt="Foxbridge crest: crossed sword and bow over green hills" width="34" height="34">
     <div id="brand"><span class="fox">Fox</span>bridge Skirmish</div>
     <div id="roundLabel">Round 1</div>
+    <span class="turn-label">Turn order</span>
     <div id="turnBar"></div>
   </header>
   <main>

@@ -61,9 +61,18 @@ var TB = window.TB || (window.TB = {});
     }
     if (shot === 'cover') {
       while (game.phase === 'playing' && guard++ < 160) {
-        autopilotTurn(game, effects, FROZEN_NOW);
         var c = game.current;
-        if (game.round >= 4 && c && c.side === 'ally') {
+        // Freeze early — round 3, raid still thick (>= 4 enemies alive) — before
+        // attrition thins it. This early the armies are still apart, so walk the
+        // ally into bow range first (the same approach move the autopilot would
+        // pick), then freeze on the aimed shot: move tiles lit, red rings on the
+        // foes it can strike.
+        var livingEnemies = game.units.filter(function (u) {
+          return u.side === 'enemy' && u.alive;
+        }).length;
+        if (game.round >= 3 && c && c.side === 'ally' && livingEnemies >= 4) {
+          var d = TB.EnemyAI.decide(game, c);
+          if (d.moveTo) { c.x = d.moveTo.x; c.y = d.moveTo.y; }
           var targets = game.foesOf(c).filter(function (f) { return game.canAttack(c, f); });
           if (targets.length) {
             game.select(c);
@@ -71,7 +80,11 @@ var TB = window.TB || (window.TB = {});
             effects.items.length = 0; // clean board: the story here is the shot being aimed
             break;
           }
+          if (d.attack) { game.attackWith(c, d.attack); }
+          game.endUnitTurn();
+          continue;
         }
+        autopilotTurn(game, effects, FROZEN_NOW);
       }
       app.finishShot(FROZEN_NOW);
       return;
