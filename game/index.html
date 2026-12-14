@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foxbridge Skirmish — a turn-based tactics game</title>
+<style>
+  :root {
+    --page: #f6efe0;
+    --panel: #fffdf6;
+    --ink: #2b2318;
+    --ally: #2f7fd1;
+    --enemy: #d94f3d;
+    --gold: #c9922f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--page);
+    background-image: radial-gradient(circle at 18% 12%, #fffdf4 0%, rgba(255,253,244,0) 42%),
+                      radial-gradient(circle at 85% 90%, #efe2c4 0%, rgba(239,226,196,0) 46%);
+    color: var(--ink);
+    font: 13px/1.45 Verdana, Geneva, sans-serif;
+  }
+  #app { max-width: 1256px; margin: 0 auto; padding: 10px 12px; }
+  header {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--panel); border: 2px solid #e4d7b6; border-radius: 12px;
+    padding: 7px 14px; box-shadow: 0 2px 6px rgba(43,35,24,0.08);
+  }
+  #brand { font: 700 19px Georgia, 'Times New Roman', serif; letter-spacing: 0.4px; white-space: nowrap; }
+  #brand .fox { color: #d9772f; }
+  #brandCrest { border-radius: 8px; border: 2px solid #e0d2ac; }
+  #roundLabel { font-weight: 700; color: #6b5a3a; white-space: nowrap; }
+  #turnBar { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip {
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 2px solid transparent; white-space: nowrap;
+  }
+  .chip-ally { background: #dcebfb; color: #1d5a97; border-color: #9ec6ec; }
+  .chip-enemy { background: #fbe0da; color: #a83224; border-color: #eba79b; }
+  .chip-now { outline: 3px solid var(--gold); transform: translateY(-1px) scale(1.06); }
+  .chip-spent { opacity: 0.65; }
+  .chip-dead { opacity: 0.3; text-decoration: line-through; }
+  main { display: flex; gap: 14px; margin-top: 10px; align-items: flex-start; }
+  #board {
+    background: var(--panel); border: 3px solid #e4d7b6; border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(43,35,24,0.12); cursor: pointer;
+  }
+  aside#panel {
+    width: 300px; background: var(--panel); border: 2px solid #e4d7b6; border-radius: 12px;
+    padding: 12px; box-shadow: 0 2px 6px rgba(43,35,24,0.08);
+  }
+  #unitCard { display: flex; gap: 10px; align-items: center; }
+  #unitIcon { width: 76px; height: 76px; background: #f2ead6; border-radius: 10px; border: 1px solid #e0d2ac; }
+  #unitName { font: 700 15px Georgia, serif; }
+  #unitHpText { font-size: 11px; color: #55472e; margin: 2px 0 3px; }
+  .hpTrack { width: 150px; height: 9px; background: #e6dcc2; border-radius: 6px; overflow: hidden; border: 1px solid #cbbd97; }
+  #unitHpFill { height: 100%; width: 100%; background: linear-gradient(90deg, #4cc46c, #3fbf5f); }
+  #statGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+  .stat { background: #f2ead6; border: 1px solid #e0d2ac; border-radius: 8px; text-align: center; padding: 4px 2px; }
+  .stat b { display: block; font-size: 13px; }
+  .stat span { font-size: 9px; color: #7a6844; letter-spacing: 0.5px; }
+  #terrainNote { font-size: 11px; color: #4c6b3a; font-weight: 700; min-height: 16px; }
+  #unitBlurb { font-size: 11px; color: #6b5a3a; font-style: italic; margin: 4px 0 8px; min-height: 30px; }
+  #previewText {
+    min-height: 34px; font-size: 11.5px; font-weight: 700; color: #8a2f24;
+    background: #fdf3e2; border: 1px dashed #d9b46a; border-radius: 8px; padding: 6px 8px;
+  }
+  #actions { display: flex; gap: 6px; margin: 10px 0; }
+  #actions button {
+    flex: 1; font: 700 12px Verdana, sans-serif; padding: 8px 4px; border-radius: 9px;
+    border: 2px solid #a8853d; background: linear-gradient(#ffe9b3, #f7cf7d); color: #4a3a14; cursor: pointer;
+  }
+  #actions button:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+  #actions button:disabled { opacity: 0.4; cursor: default; }
+  #logLines {
+    background: #f7f1e0; border: 1px solid #e0d2ac; border-radius: 8px; padding: 7px 9px;
+    min-height: 96px; font-size: 11px;
+  }
+  #logLines div { padding: 1px 0; }
+  #logLines div:last-child { color: #8a2f24; font-weight: 700; }
+  #seedLabel { margin-top: 8px; font-size: 10px; color: #9a8a64; }
+  footer {
+    margin-top: 10px; text-align: center; font-size: 11px; color: #5d4f33;
+    background: var(--panel); border: 2px solid #e4d7b6; border-radius: 10px; padding: 5px;
+  }
+  #overlay {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(246, 239, 224, 0.58); z-index: 10; cursor: pointer;
+  }
+  #overlay.hidden { display: none; }
+  #overlayCard {
+    max-width: 560px; text-align: center; background: var(--panel);
+    border: 3px solid var(--gold); border-radius: 16px; padding: 22px 30px;
+    box-shadow: 0 8px 30px rgba(43,35,24,0.25);
+  }
+  #overlayTitle { font: 700 30px Georgia, serif; margin-bottom: 6px; }
+  .overlay-title #overlayTitle { color: #b3541e; }
+  .overlay-win #overlayTitle { color: #2e7d3c; }
+  .overlay-lose #overlayTitle { color: #a83224; }
+  #overlayArt { width: 340px; height: 128px; object-fit: cover; border-radius: 10px; border: 2px solid #e0d2ac; display: block; margin: 8px auto; }
+  #overlayBody { font-size: 13px; margin: 8px 0; }
+  #overlayBody .rules { font-size: 11px; color: #6b5a3a; }
+  #overlayHint { font-weight: 700; color: var(--gold); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <img id="brandCrest" src="assets/crest.jpg" alt="Foxbridge crest: crossed sword and bow over green hills" width="34" height="34">
+    <div id="brand"><span class="fox">Fox</span>bridge Skirmish</div>
+    <div id="roundLabel">Round 1</div>
+    <div id="turnBar"></div>
+  </header>
+  <main>
+    <canvas id="board" aria-label="Foxbridge Skirmish battle map: a 12 by 8 tile field with a river, two bridges, forest and hills"></canvas>
+    <aside id="panel">
+      <div id="unitCard">
+        <canvas id="unitIcon" width="76" height="76"></canvas>
+        <div>
+          <div id="unitName">—</div>
+          <div id="unitHpText"></div>
+          <div class="hpTrack"><div id="unitHpFill"></div></div>
+        </div>
+      </div>
+      <div id="statGrid">
+        <div class="stat"><b id="statMove">—</b><span>MOVE</span></div>
+        <div class="stat"><b id="statRange">—</b><span>RANGE</span></div>
+        <div class="stat"><b id="statAtk">—</b><span>ATTACK</span></div>
+        <div class="stat"><b id="statDef">—</b><span>DEF</span></div>
+      </div>
+      <div id="terrainNote"></div>
+      <div id="unitBlurb">Select a fighter of the Watch.</div>
+      <div id="previewText"></div>
+      <div id="actions">
+        <button id="btnBrace" disabled>Brace</button>
+        <button id="btnHeal" disabled>Heal 7</button>
+        <button id="btnEnd" disabled>End Turn</button>
+      </div>
+      <div id="logLines"></div>
+      <div id="seedLabel"></div>
+    </aside>
+  </main>
+  <footer>Arrows/WASD + Enter act · click to move and strike · Space end turn · B brace · H heal · Tab inspect · Esc cancel · M mute · R new seed</footer>
+  <div id="overlay">
+    <div id="overlayCard">
+      <div id="overlayTitle">Foxbridge Skirmish</div>
+      <img id="overlayArt" src="assets/banner.jpg" alt="Painted banner: a green valley with a stone bridge over a blue river">
+      <div id="overlayBody"></div>
+      <div id="overlayHint"></div>
+    </div>
+  </div>
+</div>
+<script src="./src/config.js"></script>
+<script src="./src/rng.js"></script>
+<script src="./src/terrain.js"></script>
+<script src="./src/unit.js"></script>
+<script src="./src/pathfinding.js"></script>
+<script src="./src/combat.js"></script>
+<script src="./src/turnOrder.js"></script>
+<script src="./src/enemyAI.js"></script>
+<script src="./src/gameState.js"></script>
+<script src="./src/effects.js"></script>
+<script src="./src/sprites.js"></script>
+<script src="./src/renderer.js"></script>
+<script src="./src/hud.js"></script>
+<script src="./src/audio.js"></script>
+<script src="./src/input.js"></script>
+<script src="./src/shotScenes.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>
